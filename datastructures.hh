@@ -110,7 +110,7 @@ private:
     std::string msg_;
 };
 
-enum Status{
+enum statusColor{
     WHITE,
     GRAY,
     BLACK
@@ -307,7 +307,7 @@ private:
     // xpoint struct store xpoint data
     struct Xpoint{
         Coord coord;
-        Status status = WHITE;
+        statusColor status = WHITE;
         std::unordered_map<Xpoint*, fiber> fibres;
 
         int distance = -1;
