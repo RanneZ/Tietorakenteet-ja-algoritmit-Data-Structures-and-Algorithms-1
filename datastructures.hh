@@ -9,6 +9,13 @@
 #include <limits>
 #include <source_location>
 
+#include <unordered_map>
+#include <memory_resource>
+#include <iostream>
+#include <optional>
+#include <algorithm>
+#include <queue>
+
 // Type for beacon IDs
 using BeaconID = std::string;
 using Name = std::string;
@@ -103,6 +110,12 @@ private:
     std::string msg_;
 };
 
+enum status{
+    WHITE,
+    GRAY,
+    BLACK
+};
+
 // This is the class you are supposed to implement
 
 class Datastructures
@@ -113,126 +126,129 @@ public:
 
     // A operations
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average O(1)
+    // Short rationale for estimate: add new element is O(1) for both maps and same to the min and max brightness
     bool add_beacon(BeaconID id, Name const& name, Coord xy, Color color);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(1)
+    // Short rationale for estimate: .size() is constant
     int beacon_count();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n)
+    // Short rationale for estimate: .clear() complexity O(n) rest of the operations are O(1)
     void clear_beacons();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n)
+    // Short rationale for estimate: loops the beaconMap once
     std::vector<BeaconID> all_beacons();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average O(1)
+    // Short rationale for estimate: value check is constant from map
     Name get_name(BeaconID id);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average O(1)
+    // Short rationale for estimate: value check is constant from map
     Coord get_coordinates(BeaconID id);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average O(1)
+    // Short rationale for estimate: value check is constant from map
     Color get_color(BeaconID id);
 
     // We recommend you implement the operations below only after implementing the ones above
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n log n)
+    // Short rationale for estimate: uses the sort that is n log n
     std::vector<BeaconID> beacons_alphabetically();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n log n)
+    // Short rationale for estimate: uses the sort that is n log n
     std::vector<BeaconID> beacons_brightness_increasing();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(1)
+    // Short rationale for estimate: value check is constant
     BeaconID min_brightness();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(1)
+    // Short rationale for estimate: value check is constant
     BeaconID max_brightness();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n log n)
+    // Short rationale for estimate: sorting makes it in O(n log n) while the for loop for beaconMap is O(n)
     std::vector<BeaconID> find_beacons(Name const& name);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average O(1)
+    // Short rationale for estimate: change value in Name is constant so is the finding the element with id
     bool change_beacon_name(BeaconID id, Name const& newname);
 
     // We recommend you implement the operations below only after implementing the ones above
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average O(lightbeam chain) in absolute worst case O(n^2) if all the light beams are linket each other
+    // Short rationale for estimate: orginaly the the function is O(1) but i did sacrifice this by adding the light total color calculation here
     bool add_lightbeam(BeaconID sourceid, BeaconID targetid);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n)
+    // Short rationale for estimate: if all the lightbeams point this one beacon. in average run much faster
     std::vector<BeaconID> get_lightsources(BeaconID id);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n)
+    // Short rationale for estimate: if all the lightbeams make one route that go through all the beacons
     std::vector<BeaconID> path_outbeam(BeaconID id);
 
     // B operations
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average? but worst case is O(n)
+    // Short rationale for estimate: if all the beacons froms one big chain then we will go through all the beacons O(n)
     std::vector<BeaconID> path_inbeam_longest(BeaconID id);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(1)
+    // Short rationale for estimate: simple operation to check value. total color is already calculated in add_lightbeam
     Color total_color(BeaconID id);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(1)
+    // Short rationale for estimate: finding the xoints and adding the connection between them is constant
     bool add_fibre(Coord xpoint1, Coord xpoint2, Cost cost);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n log n)
+    // Short rationale for estimate: using sort() will make it n log n
     std::vector<Coord> all_xpoints();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n log n)
+    // Short rationale for estimate: using sort() will make it n log n
     std::vector<std::pair<Coord, Cost>> get_fibres_from(Coord xpoint);
 
-    // Estimate of performance:
+    // Estimate of performance: O(n log n)
     // Short rationale for estimate:
     std::vector<std::pair<Coord, Coord>> all_fibres();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(1)
+    // Short rationale for estimate: relatively simple operation
     bool remove_fibre(Coord xpoint1, Coord xpoint2);
 
-    // Estimate of performance:
+    // Estimate of performance: O(n)
     // Short rationale for estimate:
     void clear_fibres();
 
     // We recommend you implement the operations below only after implementing the ones above
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: average O(n) worst ~O(n^2)
+    // Short rationale for estimate: use recurvive call to move through graph to find the
     std::vector<std::pair<Coord, Cost>> route_any(Coord fromxpoint, Coord toxpoint);
 
     // C operations
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n)?
+    // Short rationale for estimate: honestly i am not sure last 3 functions are way to complate for me to analyze them
+    // reseting all the xpoint is O(n) same as visitind all once, in BFS visit every xpoint once O(n) and trace back worst case visit all of them O(n)
     std::vector<std::pair<Coord, Cost>> route_least_xpoints(Coord fromxpoint, Coord toxpoint);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n log n)?
+    // Short rationale for estimate: similar than just before but uses priority queue that is maybe O(n log n)
+    // in cpprefrence priority_queue push, Logarithmic number of comparisons plus the complexity of Container::push_back
     std::vector<std::pair<Coord, Cost>> route_fastest(Coord fromxpoint, Coord toxpoint);
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n)???
+    // Short rationale for estimate: reseting all the xpoint is O(n) same as visitind all once, in DFS worst case visits every xpoint once O(n)
+    // and trace back worst case visit all of them O(n)
     std::vector<Coord> route_fibre_cycle(Coord startxpoint);
 
 private:
@@ -240,6 +256,78 @@ private:
 
     // Add stuff needed for your class implementation below
 
+    // Beacon struct was chosen to store beacon data
+    struct Beacon
+    {
+        Name name;
+        Coord coord;
+        Color color;
+        Color combineColor;
+        Cost cost;
+        double brightness;
+        std::vector<BeaconID> beamSources;
+        BeaconID beamTarget;
+    };
+
+    // unordered_map was chosen becose it has fast find and add, also do not break pointers if add new elements (iterator will break)
+    std::pmr::unordered_map<BeaconID, Beacon> beaconMap;
+    // unordered_map cannot be sorted so thats why use vector for those times
+    std::vector<std::pair<const BeaconID, Beacon>*> beaconMapPointers;
+
+
+
+    // BrightnessId struct to store id and brightness data
+    struct BrightnessId
+    {
+        BeaconID id;
+        double brightness = -1;
+    };
+
+    // dimmest and brightest are stored separately for quick access
+    BrightnessId dimmest;
+    BrightnessId brightest;
+
+
+
+    double calculated_brightness(Color);
+
+    std::vector<BeaconID> find_all_beam_targets(std::vector<BeaconID> allTargetIds, BeaconID current);
+
+    void find_longest_beam_path(std::vector<BeaconID>& longestPath, std::vector<BeaconID> currentPath, BeaconID current);
+
+    void combine_Colors(BeaconID current);
+
+
+    // fiber struct to store fiber data
+    struct fiber{
+        Cost cost;
+        Coord targetCoord;
+    };
+
+    // xpoint struct store xpoint data
+    struct Xpoint{
+        Coord coord;
+        status status = WHITE;
+        std::unordered_map<Xpoint*, fiber> fibres;
+
+        int distance = -1;
+        int costFrom = -1;
+        Xpoint* xpointFrom;
+    };
+
+    // unordered_map was chosen becose it has fast find and add, also do not break pointers if add new elements (iterator will break)
+    std::unordered_map<Coord, Xpoint, CoordHash> xpoints;
+
+
+
+
+    Xpoint* get_Xpoint_pointer(Coord coord);
+
+    bool dfs(std::vector<std::pair<Coord, Cost>>& path, Cost cost, std::vector<std::pair<Coord, Cost>>& result, Coord currentxpoint, Coord& target);
+
+    void trace_path( std::vector<std::pair<Coord, Cost>>& resultVector, Xpoint* xpoint);
+
+    bool find_loop(std::vector<Coord>& loopVector, Xpoint* currentXpoint, Xpoint* &splitXpoint, bool first);
 };
 
 #endif // DATASTRUCTURES_HH
